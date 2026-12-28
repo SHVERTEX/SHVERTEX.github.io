@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SH Vertex Apps</title><meta name="description" content="Android apps by SH Vertex Technologies"><link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{background:#010a07;color:#e4f8ee;font:16px/1.6 Figtree,sans-serif}a{color:#7ee0b4}h1,h2,h3{font-family:Unbounded,sans-serif;line-height:1.25}
+header{position:sticky;top:0;z-index:2;background:#08080a;border-bottom:1px solid #ffffff14;padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:700}header img{height:30px}
+main,footer{max-width:1040px;margin:auto;padding:24px 16px}h1{font-size:26px;margin:16px 0}#apps{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:#072017;border:1px solid #7ee0b422;border-radius:18px;padding:18px;text-align:left;color:inherit;font:inherit;cursor:pointer}.card:hover{border-color:#7ee0b4}
+.hd{display:flex;gap:12px;align-items:center}.ic{width:56px;height:56px;border-radius:14px}.hd h2,.hd h3{font-size:16px}
+.ch{display:inline-block;border:1px solid #7ee0b433;border-radius:99px;padding:2px 10px;margin:8px 6px 0 0;font-size:12px}.pr{margin-top:10px;color:#7ee0b4;font-weight:700}small{opacity:.7;display:block;font-weight:400}
+dialog{margin:auto;width:min(680px,94vw);max-height:90vh;background:#07140f;color:inherit;border:1px solid #7ee0b433;border-radius:20px;padding:20px;overflow:auto}dialog::backdrop{background:#000c}
+dialog h4{margin:20px 0 6px;color:#7ee0b4}.sh{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px}.sh img{height:380px;border-radius:12px;scroll-snap-align:start}
+table{width:100%;border-collapse:collapse;text-align:center}td,th{border:1px solid #7ee0b422;padding:8px}ul{padding-left:20px}
+.b{display:inline-block;background:#7ee0b4;color:#010a07;border:0;border-radius:99px;padding:11px 20px;font:700 15px Figtree,sans-serif;text-decoration:none;margin:12px 8px 0 0;cursor:pointer}.g{background:none;color:#e4f8ee;border:1px solid #7ee0b466}
+.x{float:right;margin:0;padding:6px 13px}#qr{background:#fff;padding:10px;width:180px;margin-top:14px;border-radius:10px}code{word-break:break-all;font-size:12px}footer{border-top:1px solid #ffffff14;font-size:14px}</style></head>
+<body><header><img src="shvertex-submark.png" alt="">SH Vertex Tech</header>
+<main><h1>Our apps</h1><div id="apps" aria-live="polite">Loading apps…</div></main><dialog id="dl"></dialog><footer id="ft"></footer>
+<script src="config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=u=>/^https:\/\//.test(String(u||'').trim())?String(u).trim():'';
+const img=u=>{u=url(u);if(!u)return'';const x=new URL(u);if(x.hostname.endsWith('dropbox.com')){x.searchParams.delete('dl');x.searchParams.set('raw','1')}return esc(x)};
+const list=v=>Array.isArray(v)?v:String(v||'').split(',').map(s=>s.trim()).filter(Boolean);
+const get=async p=>{const r=await fetch(SHV.url+'/rest/v1/'+p,{headers:{apikey:SHV.key}});if(!r.ok)throw Error(r.status);return r.json()};
+let apps=[],plans=[],contact={email:'ceo.shvertex@gmail.com',whatsapp:'+94771363462'};
+const money=p=>`$${esc(p.USD)}<small>LKR ${Number(p.LKR).toLocaleString('en-US')}</small>`;
+const from=a=>{const p=plans.filter(x=>x.app===a.app_code).sort((x,y)=>x.prices.USD-y.prices.USD)[0];return p?'From '+money(p.prices):a.access_model==='free'?'Free':''};
+const icon=a=>img(a.icon_url)?`<img class="ic" src="${img(a.icon_url)}" alt="">`:'';
+const trial=a=>(a.trial_tiers||[]).map(k=>{const h=k==='ultra'?a.trial_hours_ultra:a.trial_hours_pro;return h?`${h}-hour ${k==='ultra'?'Ultra':'Pro'} trial`:''}).filter(Boolean).join(' and ');
+const chips=a=>[a.category,a.version&&'Version '+a.version,a.access_model==='free_with_pro'&&'Free with upgrade',a.has_update&&'New update',a.is_under_maintenance&&'Under maintenance'].filter(Boolean).map(x=>`<span class="ch">${esc(x)}</span>`).join('');
+function prices(a){const P=plans.filter(x=>x.app===a.app_code);if(!P.length)return'';const T=['pro','ultra'].filter(t=>P.some(x=>x.tier===t));
+return`<h4>Prices</h4><table><tr><th></th>${T.map(t=>`<th>${t==='pro'?'Pro':'Ultra'}</th>`).join('')}</tr>${[['1y','1 year'],['2y','2 years'],['life','Lifetime']].map(([k,n])=>`<tr><th>${n}</th>${T.map(t=>{const p=P.find(x=>x.tier===t&&x.term===k);return`<td>${p?money(p.prices):'–'}</td>`}).join('')}</tr>`).join('')}</table>`}
+function features(a){let h='',open=false;for(const f of list(a.features)){const s=String(f).trim(),li=s.startsWith('•');if(li&&!open)h+='<ul>';if(!li&&open)h+='</ul>';open=li;h+=li?`<li>${esc(s.slice(1))}</li>`:`<p><b>${esc(s)}</b></p>`}return h+(open?'</ul>':'')}
+function buy(a){const m=encodeURIComponent('I would like to buy '+a.name),w=String(contact.whatsapp||'').replace(/\D/g,'');
+return(w?`<a class="b g" href="https://wa.me/${w}?text=${m}" target="_blank" rel="noopener">WhatsApp</a>`:'')+(contact.email?`<a class="b g" href="mailto:${esc(contact.email)}?subject=${m}">Email</a>`:'')}
+function show(a){let apk=a.is_under_maintenance?'':url(a.apk_url);if(apk.includes('/functions/v1/dl?'))apk+='&src=github';
+$('#dl').innerHTML=`<button class="b g x" aria-label="Close" onclick="document.getElementById('dl').close()">✕</button><div class="hd">${icon(a)}<div><h3>${esc(a.name)}</h3><p>${esc(a.tagline)}</p></div></div>${chips(a)}<br>
+${apk?`<a class="b" href="${esc(apk)}">Download APK</a><div id="qr"></div>`:'<p class="pr">Download is not available right now.</p>'}
+<small>${a.apk_size>0?'Size '+(a.apk_size/1048576).toFixed(1)+' MB':''}</small>${a.apk_sha256?`<small>SHA-256 <code>${esc(a.apk_sha256)}</code></small>`:''}
+<div class="sh">${list(a.screenshots).map(u=>img(u)&&`<img loading="lazy" src="${img(u)}" alt="${esc(a.name)} screenshot">`).join('')}</div>
+<h4>About</h4><p>${esc(a.description)}</p>${a.release_notes?`<h4>What’s new</h4><p style="white-space:pre-line">${esc(a.release_notes)}</p>`:''}
+${prices(a)}${trial(a)?`<p>${trial(a)}</p>`:''}<h4>Buy</h4>${buy(a)}<h4>Features</h4>${features(a)}`;
+$('#dl').showModal();$('#dl').scrollTop=0;if(apk&&window.QRCode)new QRCode($('#qr'),{text:apk,width:160,height:160,correctLevel:QRCode.CorrectLevel.L})}
+function route(){const a=apps.find(x=>x.app_code===location.hash.slice(1));if(a){if($('#dl').open)$('#dl').close();show(a)}}
+$('#dl').addEventListener('close',()=>{if(!$('#dl').open)history.replaceState(null,'',location.pathname)});
+async function load(){const box=$('#apps');
+try{apps=await get('apps?select=*&is_published=eq.true&sync_to_github=eq.true&order=sort_order.asc')}catch(e){box.innerHTML='<div>The apps did not load. Check your connection.<br><button class="b" onclick="load()">Try again</button></div>';return}
+try{for(const b of await get('shv_signed_blobs?select=token&audience=eq.public'))for(const s of b.token.split('.'))try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),c=j.content||j;if(c.plans){plans=c.plans;contact={...contact,...c.contact}}}catch(e){}}catch(e){}
+$('#ft').innerHTML=`SH Vertex Technologies · <a href="https://shvertex.online">shvertex.online</a><br>${buy({name:'an SHV app'})}`;
+box.innerHTML=apps.length?apps.map((a,i)=>`<button class="card" data-i="${i}"><div class="hd">${icon(a)}<div><h2>${esc(a.name)}</h2><p>${esc(a.tagline)}</p></div></div>${chips(a)}<div class="pr">${from(a)}</div></button>`).join(''):'No apps are listed yet.';
+box.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const a=apps[b.dataset.i];history.replaceState(null,'','#'+a.app_code);show(a)});route()}
+addEventListener('hashchange',route);load();
+</script></body></html>
